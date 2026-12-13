@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Новогодняя Капибара 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', cursive; }
+  body {
+    background: linear-gradient(180deg, #0a1a3a 0%, #1a3a6a 50%, #2a5a8a 100%);
+    min-height: 100vh;
+    color: white;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .snow {
+    position: fixed;
+    top: -10px;
+    color: white;
+    font-size: 20px;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+  header {
+    text-align: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 3px solid #ff4444;
+    position: relative;
+    z-index: 10;
+  }
+  header h1 {
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px #000, 0 0 20px #ff6b6b;
+    color: #ffd700;
+  }
+  .coins {
+    font-size: 1.5em;
+    margin-top: 10px;
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 10;
+  }
+  nav button {
+    padding: 10px 20px;
+    font-size: 1em;
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    color: white;
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+  nav button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #ffd700;
+  }
+  .screen {
+    display: none;
+    padding: 20px;
+    min-height: 70vh;
+    position: relative;
+    z-index: 5;
+  }
+  .screen.active { display: block; }
+  .screen h2 {
+    text-align: center;
+    font-size: 2em;
+    color: #ffd700;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px #000;
+  }
+  /* Капибара */
+  .capybara {
+    width: 200px;
+    height: 150px;
+    margin: 20px auto;
+    position: relative;
+    cursor: pointer;
+  }
+  .capybara-body {
+    width: 180px;
+    height: 120px;
+    background: linear-gradient(135deg, #8b5a2b, #6b4423);
+    border-radius: 50% 50% 40% 40%;
+    position: absolute;
+    bottom: 0;
+    left: 10px;
+    box-shadow: inset -10px -10px 20px rgba(0,0,0,0.3);
+  }
+  .capybara-head {
+    width: 100px;
+    height: 80px;
+    background: linear-gradient(135deg, #a0693a, #7a4f2a);
+    border-radius: 50% 50% 45% 45%;
+    position: absolute;
+    top: 10px;
+    left: 20px;
+  }
+  .capybara-eye {
+    width: 10px;
+    height: 10px;
+    background: black;
+    border-radius: 50%;
+    position: absolute;
+    top: 30px;
+  }
+  .capybara-eye.left { left: 25px; }
+  .capybara-eye.right { left: 65px; }
+  .capybara-nose {
+    width: 20px;
+    height: 15px;
+    background: #3a2414;
+    border-radius: 50%;
+    position: absolute;
+    top: 50px;
+    left: 40px;
+  }
+  .capybara-ear {
+    width: 20px;
+    height: 20px;
+    background: #6b4423;
+    border-radius: 50%;
+    position: absolute;
+    top: 5px;
+  }
+  .capybara-ear.left { left: 10px; }
+  .capybara-ear.right { left: 70px; }
+  .capybara-hat {
+    display: none;
+    position: absolute;
+    top: -30px;
+    left: 25px;
+    width: 90px;
+    height: 50px;
+    z-index: 5;
+  }
+  .capybara-hat .hat-top {
+    width: 60px;
+    height: 40px;
+    background: linear-gradient(135deg, #ff0000, #cc0000);
+    border-radius: 50% 50% 20% 20%;
+    margin: 0 auto;
+    position: relative;
+  }
+  .capybara-hat .hat-top::after {
+    content: '⚪';
+    position: absolute;
+    top: -10px;
+    right: 5px;
+    font-size: 20px;
+  }
+  .capybara-hat .hat-brim {
+    width: 90px;
+    height: 15px;
+    background: white;
+    border-radius: 50%;
+    margin-top: -5px;
+  }
+  .capybara-hat.on { display: block; }
+  /* Магазин */
+  .shop-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+  }
+  .shop-item {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    padding: 15px;
+    width: 200px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .shop-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(255,215,0,0.5);
+  }
+  .shop-item .emoji { font-size: 3em; }
+  .shop-item .price { color: #00ffff; font-weight: bold; margin: 10px 0; }
+  .shop-item button {
+    padding: 8px 16px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .shop-item button:disabled { background: #666; cursor: not-allowed; }
+  /* Мини-игры */
+  .game-area {
+    background: rgba(0,0,0,0.4);
+    border: 3px solid #ffd700;
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+    min-height: 300px;
+    text-align: center;
+  }
+  .game-btn {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    background: linear-gradient(135deg, #4CAF50, #2E7D32);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    margin: 10px;
+    font-weight: bold;
+  }
+  .game-btn:hover { transform: scale(1.05); }
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px auto;
+    max-width: 400px;
+  }
+  .game-cell {
+    aspect-ratio: 1;
+    background: #2a5a8a;
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    font-size: 2em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .game-cell:hover { background: #3a7aaa; }
+  .game-cell.active { background: #ffd700; color: black; }
+  /* Декорации */
+  .decoration {
+    position: fixed;
+    font-size: 2em;
+    pointer-events: none;
+    z-index: 2;
+    animation: sway 3s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  /* Скример */
+  .screamer {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: black;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: shake 0.1s infinite;
+  }
+  .screamer.show { display: flex; }
+  @keyframes shake {
+    0%, 100% { transform: translate(0,0); }
+    25% { transform: translate(-5px, 5px); }
+    75% { transform: translate(5px, -5px); }
+  }
+  .screamer-face {
+    font-size: 20em;
+    color: red;
+    text-shadow: 0 0 50px red;
+    animation: pulse 0.3s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+  /* Конфетти */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 999;
+    animation: confetti-fall 3s linear forwards;
+  }
+  @keyframes confetti-fall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  /* Новелла */
+  .novel-text {
+    background: rgba(0,0,0,0.6);
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 700px;
+    margin: 0 auto;
+    font-size: 1.2em;
+    line-height: 1.6;
+    border: 2px solid #ffd700;
+  }
+  .novel-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 700px;
+    margin: 20px auto;
+  }
+  .novel-choices button {
+    padding: 15px;
+    background: linear-gradient(135deg, #8b0000, #cc0000);
+    color: white;
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.1em;
+  }
+  .novel-choices button:hover { background: linear-gradient(135deg, #cc0000, #ff0000); }
+  /* Секретная игра */
+  .secret-game {
+    background: rgba(0,0,0,0.8);
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+    border: 3px solid #ff0000;
+  }
+  .code-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .code-inputs input {
+    width: 60px;
+    height: 60px;
+    font-size: 2em;
+    text-align: center;
+    background: black;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    border-radius: 10px;
+  }
+  .popup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    padding: 30px;
+    border-radius: 20px;
+    border: 3px solid #ffd700;
+    z-index: 500;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(255,215,0,0.5);
+    max-width: 90%;
+  }
+  .popup button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #ffd700;
+    color: black;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .hidden { display: none !important; }
+  .firecracker-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 80px;
+    height: 80px;
+    font-size: 3em;
+    background: linear-gradient(135deg, #ff0000, #8b0000);
+    border: 3px solid #ffd700;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 100;
+    animation: bounce 1s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .garland-light {
+    width: 15px;
+    height: 20px;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Гирлянда -->
+<div class="garland" id="garland"></div>
+
+<header>
+  <h1>🎄 Новогодняя Капибара 🎄</h1>
+  <div class="coins">💰 Снежинки: <span id="coins">0</span></div>
+</header>
+
+<nav>
+  <button onclick="showScreen('home')">🏠 Главная</button>
+  <button onclick="showScreen('shop')">🛍️ Магазин</button>
+  <button onclick="showScreen('games')">🎮 Мини-игры</button>
+  <button onclick="showScreen('novel')">📖 Новелла</button>
+  <button id="secretNavBtn" class="hidden" onclick="showScreen('secret')">🔒 Секрет</button>
+</nav>
+
+<!-- Главная -->
+<div id="home" class="screen active">
+  <h2>Добро пожаловать в мир Капибары!</h2>
+  <div class="capybara" id="mainCapybara">
+    <div class="capybara-hat" id="mainHat">
+      <div class="hat-top"></div>
+      <div class="hat-brim"></div>
+    </div>
+    <div class="capybara-body">
+      <div class="capybara-head">
+        <div class="capybara-ear left"></div>
+        <div class="capybara-ear right"></div>
+        <div class="capybara-eye left"></div>
+        <div class="capybara-eye right"></div>
+        <div class="capybara-nose"></div>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center; font-size:1.3em; max-width:600px; margin:20px auto;">
+    <p>🎅 С наступающим Новым Годом! 🎅</p>
+    <p>Играй в мини-игры, зарабатывай снежинки и украшай магазин Капибары!</p>
+    <p>Загляни в новеллу — там 10 разных концовок!</p>
+  </div>
+</div>
+
+<!-- Магазин -->
+<div id="shop" class="screen">
+  <h2>🛍️ Магазин Капибары</h2>
+  <div class="capybara" id="shopCapybara">
+    <div class="capybara-hat" id="shopHat">
+      <div class="hat-top"></div>
+      <div class="hat-brim"></div>
+    </div>
+    <div class="capybara-body">
+      <div class="capybara-head">
+        <div class="capybara-ear left"></div>
+        <div class="capybara-ear right"></div>
+        <div class="capybara-eye left"></div>
+        <div class="capybara-eye right"></div>
+        <div class="capybara-nose"></div>
+      </div>
+    </div>
+  </div>
+  <p style="text-align:center; font-style:italic;">"Привет! Я Капибара. Купи что-нибудь!"</p>
+  <div class="shop-container" id="shopItems"></div>
+</div>
+
+<!-- Мини-игры -->
+<div id="games" class="screen">
+  <h2>🎮 Мини-игры</h2>
+  <div id="gameMenu" class="game-area">
+    <p style="font-size:1.2em; margin-bottom:20px;">Выбери игру:</p>
+    <button class="game-btn" onclick="startGame(1)">❄️ Лови снежинки</button>
+    <button class="game-btn" onclick="startGame(2)">🎲 Угадай число</button>
+    <button class="game-btn" onclick="startGame(3)">🧠 Память</button>
+  </div>
+  <div id="gameArea" class="game-area hidden"></div>
+</div>
+
+<!-- Новелла -->
+<div id="novel" class="screen">
+  <h2>📖 Новогодняя Новелла</h2>
+  <div class="novel-text" id="novelText"></div>
+  <div class="novel-choices" id="novelChoices"></div>
+  <div style="text-align:center; margin-top:20px;">
+    <button class="game-btn" onclick="restartNovel()">🔄 Начать заново</button>
+  </div>
+</div>
+
+<!-- Секретная игра -->
+<div id="secret" class="screen">
+  <h2>🔒 Секретная Комната</h2>
+  <div class="secret-game">
+    <div class="capybara" id="secretCapybara" onclick="capybaraHelp()">
+      <div class="capybara-body">
+        <div class="capybara-head">
+          <div class="capybara-ear left"></div>
+          <div class="capybara-ear right"></div>
+          <div class="capybara-eye left"></div>
+          <div class="capybara-eye right"></div>
+          <div class="capybara-nose"></div>
+        </div>
+      </div>
+    </div>
+    <p id="secretText" style="font-size:1.3em; margin:20px 0;">Нажми на капибару...</p>
+    <div id="codeSection" class="hidden">
+      <p>Введи код из 3 цифр:</p>
+      <div class="code-inputs">
+        <input type="text" maxlength="1" id="code1" oninput="moveToNext(this, 'code2')">
+        <input type="text" maxlength="1" id="code2" oninput="moveToNext(this, 'code3')">
+        <input type="text" maxlength="1" id="code3">
+      </div>
+      <button class="game-btn" onclick="checkCode()">Ввести</button>
+    </div>
+  </div>
+</div>
+
+<!-- Хлопушка -->
+<button class="firecracker-btn" onclick="firecracker()" title="Хлопушка!">🎉</button>
+
+<!-- Скример -->
+<div class="screamer" id="screamer">
+  <div class="screamer-face">👹</div>
+</div>
+
+<script>
+// Состояние игры
+let state = {
+  coins: parseInt(localStorage.getItem('coins') || '100'),
+  hat: localStorage.getItem('hat') === 'true',
+  decorations: JSON.parse(localStorage.getItem('decorations') || '[]'),
+  secretUnlocked: localStorage.getItem('secretUnlocked') === 'true',
+  screamerShown: localStorage.getItem('screamerShown') === 'true',
+  novelEndings: JSON.parse(localStorage.getItem('novelEndings') || '[]'),
+  shopVisits: parseInt(localStorage.getItem('shopVisits') || '0')
+};
+
+function save() {
+  localStorage.setItem('coins', state.coins);
+  localStorage.setItem('hat', state.hat);
+  localStorage.setItem('decorations', JSON.stringify(state.decorations));
+  localStorage.setItem('secretUnlocked', state.secretUnlocked);
+  localStorage.setItem('screamerShown', state.screamerShown);
+  localStorage.setItem('novelEndings', JSON.stringify(state.novelEndings));
+  localStorage.setItem('shopVisits', state.shopVisits);
+}
+
+function updateUI() {
+  document.getElementById('coins').textContent = state.coins;
+  if (state.hat) {
+    document.getElementById('mainHat').classList.add('on');
+    document.getElementById('shopHat').classList.add('on');
+  }
+  if (state.secretUnlocked) {
+    document.getElementById('secretNavBtn').classList.remove('hidden');
+  }
+  renderDecorations();
+  renderShop();
+}
+
+// Снежинки на фоне
+function createSnow() {
+  const snow = document.createElement('div');
+  snow.className = 'snow';
+  snow.textContent = Math.random() > 0.5 ? '❄' : '❅';
+  snow.style.left = Math.random() * 100 + 'vw';
+  snow.style.animationDuration = (Math.random() * 5 + 5) + 's';
+  snow.style.fontSize = (Math.random() * 15 + 10) + 'px';
+  snow.style.opacity = Math.random() * 0.7 + 0.3;
+  document.body.appendChild(snow);
+  setTimeout(() => snow.remove(), 10000);
+}
+setInterval(createSnow, 300);
+
+// Гирлянда
+function createGarland() {
+  const colors = ['#ff0000', '#00ff00', '#ffff00', '#00ffff', '#ff00ff'];
+  const garland = document.getElementById('garland');
+  for (let i = 0; i < 30; i++) {
+    const light = document.createElement('div');
+    light.className = 'garland-light';
+    light.style.background = colors[i % colors.length];
+    light.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+    light.style.animationDelay = (i * 0.1) + 's';
+    garland.appendChild(light);
+  }
+}
+createGarland();
+
+// Навигация
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'shop') {
+    state.shopVisits++;
+    save();
+    if (!state.screamerShown && state.shopVisits === 3) {
+      setTimeout(showScreamer, 1500);
+    }
+  }
+  if (id === 'novel') restartNovel();
+}
+
+// Магазин
+const shopItems = [
+  { id: 'tree', name: 'Ёлка', emoji: '🎄', price: 100 },
+  { id: 'star', name: 'Звезда', emoji: '⭐', price: 150 },
+  { id: 'gift', name: 'Подарок', emoji: '🎁', price: 200 },
+  { id: 'ball', name: 'Шар', emoji: '🔴', price: 75 },
+  { id: 'candy', name: 'Леденец', emoji: '🍭', price: 120 },
+  { id: 'snowman', name: 'Снеговик', emoji: '⛄', price: 250 },
+  { id: 'hat', name: 'Шапка для Капибары', emoji: '🎅', price: 1000, special: 'hat' }
+];
+
+function renderShop() {
+  const container = document.getElementById('shopItems');
+  container.innerHTML = '';
+  shopItems.forEach(item => {
+    const owned = item.special === 'hat' ? state.hat : state.decorations.includes(item.id);
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `
+      <div class="emoji">${item.emoji}</div>
+      <h3>${item.name}</h3>
+      <div class="price">💰 ${item.price}</div>
+      <button ${owned || state.coins < item.price ? 'disabled' : ''} onclick="buyItem('${item.id}')">
+        ${owned ? '✅ Куплено' : 'Купить'}
+      </button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function buyItem(id) {
+  const item = shopItems.find(i => i.id === id);
+  if (state.coins < item.price) return;
+  state.coins -= item.price;
+  if (item.special === 'hat') {
+    state.hat = true;
+    showPopup('🎅 Капибара теперь в шапке! Красавица!');
+  } else if (!state.decorations.includes(id)) {
+    state.decorations.push(id);
+    showPopup(`✨ Ты купил ${item.name}! Магазин стал красивее!`);
+  }
+  save();
+  updateUI();
+}
+
+function renderDecorations() {
+  document.querySelectorAll('.decoration').forEach(d => d.remove());
+  const positions = [
+    {top: '15%', left: '5%'}, {top: '20%', right: '5%'},
+    {top: '40%', left: '3%'}, {top: '50%', right: '3%'},
+    {top: '70%', left: '8%'}, {top: '75%', right: '8%'}
+  ];
+  state.decorations.forEach((id, i) => {
+    const item = shopItems.find(x => x.id === id);
+    if (item && i < positions.length) {
+      const dec = document.createElement('div');
+      dec.className = 'decoration';
+      dec.textContent = item.emoji;
+      Object.assign(dec.style, positions[i]);
+      document.body.appendChild(dec);
+    }
+  });
+}
+
+// Мини-игры
+let currentGame = null;
+let gameReward = 0;
+
+function startGame(num) {
+  document.getElementById('gameMenu').classList.add('hidden');
+  const area = document.getElementById('gameArea');
+  area.classList.remove('hidden');
+  currentGame = num;
+  if (num === 1) gameCatchSnow();
+  else if (num === 2) gameGuess();
+  else if (num === 3) gameMemory();
+}
+
+function endGame(reward) {
+  gameReward = reward;
+  state.coins += reward;
+  save();
+  updateUI();
+  const greetings = [
+    '🎄 С Новым Годом! Пусть он будет волшебным! 🎄',
+    '✨ Желаю счастья, здоровья и много снежинок! ✨',
+    '🎅 Пусть Дед Мороз исполнит все твои мечты! 🎅',
+    '🎁 С праздником! Удачи в Новом Году! 🎁',
+    '❄️ Снежной зимы и тёплого настроения! ❄️'
+  ];
+  const msg = greetings[Math.floor(Math.random() * greetings.length)];
+  document.getElementById('gameArea').innerHTML = `
+    <h3 style="color:#ffd700; font-size:1.8em;">🎉 Победа! 🎉</h3>
+    <p style="font-size:1.5em; margin:20px 0;">Ты получил +${reward} 💰 снежинок!</p>
+    <p style="font-size:1.3em; color:#00ffff;">${msg}</p>
+    <button class="game-btn" onclick="backToGames()">Вернуться</button>
+  `;
+}
+
+function backToGames() {
+  document.getElementById('gameArea').classList.add('hidden');
+  document.getElementById('gameMenu').classList.remove('hidden');
+}
+
+// Игра 1: Лови снежинки
+function gameCatchSnow() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = '<p style="font-size:1.3em;">Лови 10 снежинок! Кликни на них!</p><div id="catchField" style="position:relative; height:300px; background:rgba(0,50,100,0.5); border-radius:15px; overflow:hidden;"></div><p>Поймано: <span id="catchCount">0</span>/10</p>';
+  let count = 0;
+  const field = document.getElementById('catchField');
+  function spawnSnow() {
+    if (count >= 10) return;
+    const s = document.createElement('div');
+    s.textContent = '❄';
+    s.style.cssText = `position:absolute; font-size:2em; cursor:pointer; left:${Math.random()*85}%; top:-30px; transition: top 3s linear;`;
+    s.onclick = () => {
+      count++;
+      document.getElementById('catchCount').textContent = count;
+      s.remove();
+      if (count >= 10) endGame(50);
+    };
+    field.appendChild(s);
+    setTimeout(() => s.style.top = '100%', 50);
+    setTimeout(() => s.remove(), 3000);
+  }
+  const interval = setInterval(() => {
+    if (count >= 10 || !document.getElementById('catchField')) {
+      clearInterval(interval);
+      return;
+    }
+    spawnSnow();
+  }, 500);
+}
+
+// Игра 2: Угадай число
+function gameGuess() {
+  const target = Math.floor(Math.random() * 10) + 1;
+  const area = document.getElementById('gameArea');
+  area.innerHTML = `
+    <p style="font-size:1.3em;">Я загадал число от 1 до 10. Угадай с 3 попыток!</p>
+    <div id="guessGrid" class="game-grid"></div>
+    <p id="guessHint" style="font-size:1.2em; margin-top:15px;">Попыток осталось: 3</p>
+  `;
+  const grid = document.getElementById('guessGrid');
+  let attempts = 3;
+  for (let i = 1; i <= 10; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'game-cell';
+    cell.textContent = i;
+    cell.onclick = () => {
+      if (i === target) {
+        cell.classList.add('active');
+        endGame(30);
+      } else {
+        attempts--;
+        cell.style.background = '#666';
+        cell.style.pointerEvents = 'none';
+        document.getElementById('guessHint').textContent = attempts > 0 
+          ? `Не угадал! Попыток: ${attempts}` 
+          : `Не угадал! Было: ${target}`;
+        if (attempts <= 0) {
+          setTimeout(() => {
+            state.coins += 5;
+            save(); updateUI();
+            backToGames();
+          }, 1500);
+        }
+      }
+    };
+    grid.appendChild(cell);
+  }
+}
+
+// Игра 3: Память
+function gameMemory() {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = `
+    <p style="font-size:1.3em;">Запомни последовательность и повтори!</p>
+    <div id="memGrid" class="game-grid"></div>
+    <p id="memHint" style="font-size:1.2em; margin-top:15px;">Смотри внимательно...</p>
+  `;
+  const grid = document.getElementById('memGrid');
+  const cells = [];
+  for (let i = 0; i < 8; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'game-cell';
+    cell.dataset.idx = i;
+    grid.appendChild(cell);
+    cells.push(cell);
+  }
+  const sequence = [];
+  for (let i = 0; i < 4; i++) sequence.push(Math.floor(Math.random() * 8));
+  let showIdx = 0;
+  const showInterval = setInterval(() => {
+    if (showIdx > 0) cells[sequence[showIdx-1]].classList.remove('active');
+    if (showIdx >= sequence.length) {
+      clearInterval(showInterval);
+      document.getElementById('memHint').textContent = 'Теперь твоя очередь!';
+      enableMemoryInput();
+      return;
+    }
+    cells[sequence[showIdx]].classList.add('active');
+    showIdx++;
+  }, 800);
+  let userInput = [];
+  function enableMemoryInput() {
+    cells.forEach((c, i) => {
+      c.onclick = () => {
+        userInput.push(i);
+        c.classList.add('active');
+        setTimeout(() => c.classList.remove('active'), 300);
+        if (userInput.length === sequence.length) {
+          const correct = userInput.every((v, idx) => v === sequence[idx]);
+          if (correct) endGame(70);
+          else {
+            document.getElementById('memHint').textContent = '❌ Неверно! Попробуй ещё раз в следующий раз.';
+            state.coins += 10; save(); updateUI();
+            setTimeout(backToGames, 1500);
+          }
+        }
+      };
+    });
+  }
+}
+
+// Новелла с 10 концовками
+const novelData = {
+  start: {
+    text: '🎄 Канун Нового Года. Ты гуляешь по заснеженному лесу и видишь домик. Из трубы идёт дым. Что делать?',
+    choices: [
+      { text: '🚪 Постучать в дверь', next: 'knock' },
+      { text: '🪟 Заглянуть в окно', next: 'window' }
+    ]
+  },
+  knock: {
+    text: 'Дверь открывает Капибара в красном свитере. "Заходи, гость дорогой!"',
+    choices: [
+      { text: '🍪 Помочь печь печенье', next: 'cookies' },
+      { text: '🎁 Помочь украшать ёлку', next: 'tree' }
+    ]
+  },
+  window: {
+    text: 'Ты видишь, как Капибара танцует вокруг ёлки. Вдруг она замечает тебя и машет рукой!',
+    choices: [
+      { text: '👋 Помахать в ответ и войти', next: 'knock' },
+      { text: '🏃 Убежать в лес', next: 'forest' }
+    ]
+  },
+  cookies: {
+    text: 'Вы испекли гору имбирных печенек. Капибара угощает тебя горячим какао.',
+    choices: [
+      { text: '☕ Выпить какао', next: 'ending1' },
+      { text: '🎶 Спеть новогоднюю песню', next: 'ending2' }
+    ]
+  },
+  tree: {
+    text: 'Вы украсили ёлку. На верхушку Капибара хочет водрузить звезду, но она слишком высоко.',
+    choices: [
+      { text: '🪜 Встать на стул', next: 'ending3' },
+      { text: '🤝 Подсадить Капибару', next: 'ending4' }
+    ]
+  },
+  forest: {
+    text: 'Ты бежишь по лесу. Снег хрустит под ногами. Вдруг встречаешь Деда Мороза!',
+    choices: [
+      { text: '🎅 Попросить подарок', next: 'ending5' },
+      { text: '🦌 Помочь оленям', next: 'ending6' }
+    ]
+  },
+  ending1: { text: '🏆 КОНЦОВКА 1: "Тёплое какао"\n\nТы провёл уютный вечер с Капибарой. Этот Новый Год стал самым тёплым в твоей жизни! ❤️', choices: [] },
+  ending2: { text: '🏆 КОНЦОВКА 2: "Песня у ёлки"\n\nВы с Капибарой спели так громко, что их услышал даже Дед Мороз и прислал вам мешок подарков! 🎁', choices: [] },
+  ending3: { text: '🏆 КОНЦОВКА 3: "Звезда на ёлке"\n\nТы чуть не упал, но звезду повесил! Капибара аплодировала. Лучший момент года! ⭐', choices: [] },
+  ending4: { text: '🏆 КОНЦОВКА 4: "Командная работа"\n\nВместе вы смогли всё! Капибара сказала: "Дружба — лучший подарок!" 🤝', choices: [] },
+  ending5: { text: '🏆 КОНЦОВКА 5: "Подарок от Деда"\n\nДед Мороз подарил тебе волшебные сани! Теперь ты летишь по небу навстречу приключениям! 🛷', choices: [] },
+  ending6: { text: '🏆 КОНЦОВКА 6: "Помощник оленей"\n\nОлени в благодарность отвезли тебя к Капибаре. Вы встретили Новый Год вместе! 🦌', choices: [] },
+  secret1: { text: '🏆 КОНЦОВКА 7: "Тайна чердака"\n\nНа чердаке ты нашёл старую карту. Она ведёт к сокровищам Капибары — целой горе снежинок! 💰', choices: [] },
+  secret2: { text: '🏆 КОНЦОВКА 8: "Полноцунное чудо"\n\nВ полночь все игрушки ожили. Ты танцевал с говорящими снеговиками до утра! ⛄', choices: [] },
+  secret3: { text: '🏆 КОНЦОВКА 9: "Загадочный гость"\n\nК Капибаре пришёл её друг — Ёжики. Втроём вы устроили лучшую вечеринку года! 🦔', choices: [] },
+  secret4: { text: '🏆 КОНЦОВКА 10: "Секретная"\n\nТы нашёл все 10 концовок! Капибара дарит тебе титул "Новогодний Мастер"! 👑🎄', choices: [] }
+};
+
+let novelState = 'start';
+let endingsFound = new Set(state.novelEndings);
+
+function restartNovel() {
+  novelState = 'start';
+  renderNovel();
+}
+
+function renderNovel() {
+  const node = novelData[novelState];
+  document.getElementById('novelText').innerText = node.text;
+  const choices = document.getElementById('novelChoices');
+  choices.innerHTML = '';
+  if (node.choices.length === 0) {
+    // Концовка
+    if (!endingsFound.has(novelState)) {
+      endingsFound.add(novelState);
+      state.novelEndings = Array.from(endingsFound);
+      state.coins += 100;
+      save();
+      updateUI();
+      showPopup(`🏆 Новая концовка! +100 снежинок!\nСобрано: ${endingsFound.size}/10`);
+    }
+    const btn = document.createElement('button');
+    btn.textContent = '🔄 Начать заново';
+    btn.onclick = restartNovel;
+    choices.appendChild(btn);
+    const info = document.createElement('p');
+    info.style.marginTop = '15px';
+    info.style.color = '#ffd700';
+    info.textContent = `Открыто концовок: ${endingsFound.size}/10`;
+    choices.appendChild(info);
+  } else {
+    node.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.textContent = c.text;
+      btn.onclick = () => {
+        // Случайно добавляем секретные концовки
+        if (Math.random() < 0.15 && endingsFound.size < 9) {
+          const secrets = ['secret1', 'secret2', 'secret3'];
+          const available = secrets.filter(s => !endingsFound.has(s));
+          if (available.length > 0) {
+            novelState = available[Math.floor(Math.random() * available.length)];
+          } else {
+            novelState = c.next;
+          }
+        } else {
+          novelState = c.next;
+        }
+        if (endingsFound.size === 9 && novelState !== 'secret4') novelState = 'secret4';
+        renderNovel();
+      };
+      choices.appendChild(btn);
+    });
+  }
+}
+
+// Секретная игра
+function capybaraHelp() {
+  const text = document.getElementById('secretText');
+  if (text.textContent.includes('Нажми')) {
+    text.innerHTML = '😰 "ПОМОГИ!!! Введи код 1-5-7, чтобы спасти меня!"';
+    document.getElementById('codeSection').classList.remove('hidden');
+  }
+}
+
+function moveToNext(current, nextId) {
+  if (current.value.length === 1) {
+    const next = document.getElementById(nextId);
+    if (next) next.focus();
+  }
+}
+
+function checkCode() {
+  const c1 = document.getElementById('code1').value;
+  const c2 = document.getElementById('code2').value;
+  const c3 = document.getElementById('code3').value;
+  const code = c1 + c2 + c3;
+  if (code === '157') {
+    document.getElementById('secretText').innerHTML = '😊 "СПАСИБО! Ты спас меня! Держи награду!"';
+    state.coins += 1570000;
+    save();
+    updateUI();
+    showPopup('🎉 +1 570 000 снежинок!!! 🎉');
+    document.getElementById('codeSection').classList.add('hidden');
+  } else {
+    document.getElementById('secretText').innerHTML = '❌ Неверный код! Попробуй ещё раз...';
+    document.getElementById('code1').value = '';
+    document.getElementById('code2').value = '';
+    document.getElementById('code3').value = '';
+  }
+}
+
+// Скример
+function showScreamer() {
+  document.getElementById('screamer').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('screamer').classList.remove('show');
+    state.screamerShown = true;
+    state.secretUnlocked = true;
+    save();
+    updateUI();
+    showPopup('🔒 Разблокирована секретная игра! Проверь вкладку "Секрет"!');
+  }, 2000);
+}
+
+// Хлопушка
+function firecracker() {
+  const colors = ['#ff0000', '#00ff00', '#ffff00', '#ff00ff', '#00ffff', '#ffa500'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = '-20px';
+    c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+// Попап
+function showPopup(msg) {
+  const existing = document.querySelector('.popup');
+  if (existing) existing.remove();
+  const p = document.createElement('div');
+  p.className = 'popup';
+  p.innerHTML = `<p style="font-size:1.3em; white-space:pre-line;">${msg}</p><button onclick="this.parentElement.remove()">OK</button>`;
+  document.body.appendChild(p);
+}
+
+// Инициализация
+updateUI();
+</script>
+</body>
+</html>
